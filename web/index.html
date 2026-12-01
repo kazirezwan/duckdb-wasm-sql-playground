@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuckDB-WASM SQL playground — analytics in your browser</title>
+<meta name="description" content="Run analytical SQL over Parquet files entirely in your browser with DuckDB-WASM: retail star schema and Our World in Data CO2 data, no server.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f6fde%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+.layout{display:grid;grid-template-columns:270px 1fr;gap:14px}@media(max-width:900px){.layout{grid-template-columns:1fr}}
+#sql{min-height:190px}#results{overflow:auto;max-height:520px}#results table{font-size:13px}#results td{white-space:nowrap}
+.ds{margin-bottom:12px}.ds b{cursor:pointer;color:var(--accent)}.ds ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted);max-height:160px;overflow:auto}
+#history li{cursor:pointer;font-family:ui-monospace,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err{color:var(--bad);white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>DuckDB-WASM SQL playground</h1>
+  <p>A columnar analytics engine running inside this tab. The Parquet files are static files on GitHub Pages; every query runs locally — no backend.</p>
+</header>
+<main>
+  <div class="card small" id="status">Loading DuckDB-WASM…</div>
+  <div class="layout">
+    <aside class="card"><h2>Tables</h2><div id="datasets" class="small muted">loading…</div>
+      <h2 style="margin-top:14px">History</h2><ul id="history" class="small" style="padding-left:16px"></ul></aside>
+    <section>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <select id="examples"><option value="">Example queries…</option></select>
+          <button class="primary" id="run" disabled>Run ▸ <span class="small">(Ctrl/⌘+Enter)</span></button>
+          <button id="explain" disabled>EXPLAIN</button>
+          <button id="csv" disabled>Export CSV</button>
+          <span id="timing" class="small muted"></span>
+        </div>
+        <textarea id="sql" spellcheck="false"></textarea>
+      </div>
+      <div class="card"><div id="results" class="small muted">Results appear here.</div></div>
+    </section>
+  </div>
+  <div class="card small muted">Data: <code>retail_*</code> tables are a deterministic synthetic star schema built in CI; <code>owid_co2</code> is <a href="https://github.com/owid/co2-data">Our World in Data CO2 data</a> (CC BY 4.0), pinned to a commit. Engine: <a href="https://github.com/duckdb/duckdb-wasm">DuckDB-WASM</a>, self-hosted with the site.</div>
+</main>
+<footer>MIT · <a href="https://github.com/kazirezwan/duckdb-wasm-sql-playground">source on GitHub</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

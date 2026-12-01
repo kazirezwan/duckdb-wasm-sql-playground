@@ -1,0 +1,15 @@
+{
+  "name": "duckdb-wasm-sql-playground",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "In-browser SQL analytics over Parquet with DuckDB-WASM, deployed to GitHub Pages",
+  "scripts": {
+    "test": "node --test tests_js/*.test.js",
+    "build:web": "rm -rf _site/*.js _site/*.html _site/*.css _site/duckdb && mkdir -p _site/duckdb && esbuild web/app.js --bundle --format=esm --target=es2022 --minify --outfile=_site/app.js && cp web/index.html web/style.css _site/ && cp node_modules/@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm node_modules/@duckdb/duckdb-wasm/dist/duckdb-eh.wasm node_modules/@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js node_modules/@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js _site/duckdb/"
+  },
+  "dependencies": { "@duckdb/duckdb-wasm": "1.32.0" },
+  "devDependencies": { "esbuild": "^0.25.0" },
+  "license": "MIT",
+  "author": "Kazi Rezwan Rashid"
+}

@@ -1,0 +1,75 @@
+name: CI + Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: pip install -r requirements.txt
+      - run: ruff check data_build tests
+      - run: pytest -q
+      - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: pip install -r requirements.txt
+      - name: Build Parquet datasets (synthetic retail + pinned OWID CO2)
+        run: python -m data_build.build_datasets --out _site/data
+      - name: Bundle the web app and self-host DuckDB-WASM
+        run: |
+          npm ci
+          npm run build:web
+          du -sh _site _site/duckdb _site/data
+      - name: End-to-end test in Chromium (every example query, Parquet path)
+        run: |
+          python -m playwright install --with-deps chromium
+          E2E_EXPECT_PARQUET=1 python tests/e2e_playground.py _site
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
